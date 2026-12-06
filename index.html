@@ -148,7 +148,7 @@ input[type=color]{width:100%;height:40px;border:1px solid var(--line);border-rad
 .modal img{max-width:100%;max-height:70vh;object-fit:contain;background:repeating-conic-gradient(var(--chk) 0 25%,transparent 0 50%) 0 0/18px 18px}
 </style>
 <div class="toast" id="toast"></div>
-<div class="modal" id="modal"><div><b>이미지를 우클릭해서 "이미지를 다른 이름으로 저장"을 눌러줘</b><img id="mImg" alt="저장할 이미지"><button class="btn" id="mClose">닫기</button></div></div>
+<div class="modal" id="modal"><div><b>이미지를 우클릭(폰은 길게 누르기)해서 저장해줘</b><img id="mImg" alt="저장할 이미지"><button class="btn" id="mClose">닫기</button></div></div>
 
 <script>
 {
@@ -309,7 +309,9 @@ const toBlob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
 function fallback(c,fmt,q){$('#mImg').src=c.toDataURL('image/'+fmt,q);$('#modal').classList.add('show')}
 async function save(){if(!work)return;const fmt=$('#fmt').value,q=+$('#q').value/100,c=outCanvas(fmt),blob=await toBlob(c,'image/'+fmt,q);if(!blob)return toast('이미지를 만들지 못했어');
   const ext=fmt==='jpeg'?'jpg':fmt,name=fname.replace(/\.[^.]+$/,'')+'_edited.'+ext;
-  if(!dl)return fallback(c,fmt,q);
+  if(!dl){let top=false;try{top=window.self===window.top}catch(e){}
+    if(!top)return fallback(c,fmt,q);
+    const u=URL.createObjectURL(blob),el=document.createElement('a');el.href=u;el.download=name;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return toast('저장했어')}
   try{await dl.save({filename:name,data:blob});toast('저장했어')}catch(e){const k=e&&e.code;if(k==='declined')toast('저장을 취소했어');else if(k==='rate_limited')toast('잠깐 뒤에 다시 눌러줘');else{dl=null;fallback(c,fmt,q)}}}
 $('#save').onclick=save;$('#saveTop').onclick=save;
 $('#mClose').onclick=()=>$('#modal').classList.remove('show');
