@@ -29,15 +29,16 @@ button:focus-visible,select:focus-visible,input:focus-visible,label:focus-within
 .bb:hover{background:rgba(255,255,255,.18)}.bb:disabled{opacity:.4;cursor:default}
 .bb.solid{background:#fff;color:#1240e0;border-color:#fff;font-weight:600}
 .bb svg{width:16px;height:16px}
+.bb .sm{display:none}
 #file{position:absolute;width:1px;height:1px;opacity:0}
 </style>
 <header class="bar">
   <h1>이미지 효과<small>블러 · 모자이크 · 보정</small></h1>
-  <label class="bb" for="file"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 11v3h12v-3M8 2v8M4.5 5.5 8 2l3.5 3.5"/></svg>이미지 열기</label>
+  <label class="bb" for="file" aria-label="이미지 열기"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 11v3h12v-3M8 2v8M4.5 5.5 8 2l3.5 3.5"/></svg><span class="lg">이미지&nbsp;</span>열기</label>
   <input id="file" type="file" accept="image/*">
-  <button class="bb" id="undo" title="되돌리기 (Ctrl+Z)" disabled>되돌리기</button>
-  <button class="bb" id="redo" title="다시하기 (Ctrl+Shift+Z)" disabled>다시하기</button>
-  <button class="bb" id="cmp" title="누르고 있는 동안 원본 (\ 키)">원본 비교</button>
+  <button class="bb" id="undo" title="되돌리기 (Ctrl+Z)" disabled><span class="lg">되돌리기</span><span class="sm" aria-hidden="true">↶</span></button>
+  <button class="bb" id="redo" title="다시하기 (Ctrl+Shift+Z)" disabled><span class="lg">다시하기</span><span class="sm" aria-hidden="true">↷</span></button>
+  <button class="bb" id="cmp" title="누르고 있는 동안 원본 (\ 키)">원본<span class="lg">&nbsp;비교</span></button>
   <button class="bb solid" id="saveTop">저장</button>
 </header>
 
@@ -47,7 +48,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,label:focus-within
 .pit{position:relative;flex:1;min-height:0;display:grid;place-items:center;border-radius:12px;background:repeating-conic-gradient(var(--chk) 0 25%,transparent 0 50%) 0 0/22px 22px;border:1px solid var(--line);overflow:hidden}
 .wrap{position:relative;box-shadow:0 10px 40px rgba(10,20,60,.22)}
 .wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#ov{touch-action:none}
+#ov{touch-action:none}#ov.pan{touch-action:auto}
+#cmp,#ov{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ap2{height:32px;padding:0 14px;border-radius:99px;border:0;background:var(--acc);color:#fff;font-weight:600;font-size:13px;cursor:pointer}.ap2:disabled{opacity:.35;cursor:default}
+.meta{align-items:center}
 .pit.on{outline:3px dashed var(--acc);outline-offset:-10px}
 .dropmsg{position:absolute;inset:0;display:none;place-items:center;background:color-mix(in srgb,var(--acc) 18%,transparent);font-size:20px;font-weight:600}
 .pit.on .dropmsg{display:grid}
@@ -65,7 +69,7 @@ kbd{font:12px/1 inherit;padding:2px 5px;border:1px solid var(--line);border-radi
     <div class="dropmsg">여기에 놓으면 열려</div>
     <span class="busy" id="busy">처리 중…</span>
   </div>
-  <div class="meta"><span id="st"></span><span><kbd>Enter</kbd> 적용 · <kbd>Esc</kbd> 선택 해제 · <kbd>Ctrl</kbd>+<kbd>V</kbd> 붙여넣기 · <kbd>\</kbd> 원본</span></div>
+  <div class="meta"><span id="st"></span><button class="ap2" id="apply2" disabled>적용</button><span class="keys"><kbd>Enter</kbd> 적용 · <kbd>Esc</kbd> 선택 해제 · <kbd>Ctrl</kbd>+<kbd>V</kbd> 붙여넣기 · <kbd>\</kbd> 원본</span></div>
 </section>
 
 <style>
@@ -82,7 +86,7 @@ kbd{font:12px/1 inherit;padding:2px 5px;border:1px solid var(--line);border-radi
 .f>span{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:4px}
 .f output{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
 input[type=range]{width:100%;accent-color:var(--acc);height:28px;margin:0}
-select{width:100%;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--panel);padding:0 10px;font-size:15px}
+select{width:100%;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);padding:0 10px;font-size:16px}
 input[type=color]{width:100%;height:40px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:3px;cursor:pointer}
 .chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;cursor:pointer}
 .chk input{width:18px;height:18px;accent-color:var(--acc)}
@@ -96,8 +100,8 @@ input[type=color]{width:100%;height:40px;border:1px solid var(--line);border-rad
 .btn:disabled{opacity:.45;cursor:default}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-@media(max-width:900px){.app{grid-template-columns:1fr;height:auto}.stage{height:62vh;min-height:380px}.panel{border-left:0;border-top:1px solid var(--line)}}
-@media(max-width:600px){.bar h1 small{display:none}.bb{padding:0 10px}}
+@media(max-width:900px){.app{grid-template-columns:1fr;height:auto}.stage{position:sticky;top:0;z-index:3;height:52vh;min-height:300px;padding:10px;background:var(--bg);box-shadow:0 6px 16px -10px rgba(0,0,0,.35)}.panel{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:600px){.bar{flex-wrap:nowrap;gap:6px;padding:6px 10px;min-height:52px;overflow-x:auto}.bar h1{font-size:16px;white-space:nowrap}.bar h1 small,.bb .lg{display:none}.bb .sm{display:inline}.bb{padding:0 10px;height:38px;flex:none}.meta .keys{display:none}.panel{padding:0 14px 32px}.fx{grid-template-columns:repeat(4,minmax(0,1fr))}.fx button{height:58px;font-size:12px}}
 </style>
 <aside class="panel">
   <div class="grp">
@@ -154,6 +158,8 @@ const MC='#2f6bff';
 let W=0,H=0,work=null,orig=null,mask=null,mctx=null,bb=null,maskVer=0,fname='image';
 let area='rect',mode='add',brush=40,feather=0,showM=true,effId='mosaic',previewOn=true,shown=null,sampleOn=false;
 const hist=[],redoS=[];
+const TOUCH=matchMedia('(pointer:coarse)').matches,MAXS=TOUCH?2560:4096,BUDGET=(TOUCH?160:480)*1e6;
+const histMax=()=>Math.max(4,Math.floor(BUDGET/(W*H*4)));
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,w);c.height=Math.max(1,h);return c};
 const clone=c=>{const n=mk(c.width,c.height);n.getContext('2d').drawImage(c,0,0);return n};
 const ctx2=c=>c.getContext('2d',{willReadFrequently:true});
@@ -243,8 +249,9 @@ function shape(x,y,w,h,kind){mOp();mctx.beginPath();if(kind==='rect')mctx.rect(x
 ov.addEventListener('pointerdown',e=>{if(area==='all'||!work||e.button>0)return;ov.setPointerCapture(e.pointerId);const p=pt(e);drag={x:p.x,y:p.y,cx:p.x,cy:p.y,last:p};if(area==='brush')stroke(p,p);drawOv()});
 ov.addEventListener('pointermove',e=>{const p=pt(e);hover=p;if(drag){if(area==='brush'){stroke(drag.last,p);drag.last=p}drag.cx=p.x;drag.cy=p.y}if(drag||area==='brush')drawOv()});
 ov.addEventListener('pointerleave',()=>{hover=null;drawOv()});
+ov.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')hover=null},true);
 const endDrag=()=>{if(!drag)return;if(area==='rect'||area==='ellipse'){const x=Math.min(drag.x,drag.cx),y=Math.min(drag.y,drag.cy),w=Math.abs(drag.cx-drag.x),h=Math.abs(drag.cy-drag.y);if(w>2&&h>2)shape(x,y,w,h,area)}drag=null;maskVer++;previewOn=true;drawOv();sched(0)};
-ov.addEventListener('pointerup',endDrag);ov.addEventListener('pointercancel',endDrag);
+ov.addEventListener('pointerup',e=>{endDrag();if(e.pointerType!=='mouse'){hover=null;drawOv()}});ov.addEventListener('pointercancel',endDrag);
 
 /* ---------- UI ---------- */
 $('#fx').innerHTML=FX.map(f=>`<button data-f="${f.id}"><i style="background:${f.sw}"></i>${f.name}</button>`).join('');
@@ -258,7 +265,7 @@ $('#fx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('#params').addEventListener('input',e=>{const el=e.target,k=el.dataset.k;if(!k)return;const f=FXm[effId],p=f.p.find(q=>q.k===k);vals[effId][k]=el.type==='range'?+el.value:el.value;
   const o=el.parentElement.querySelector('output');if(o)o.textContent=el.value+(p.u||'');previewOn=true;sched(effId==='blur'||effId==='dots'?90:30)});
 $('#rst').onclick=()=>{vals[effId]=defs(FXm[effId]);renderParams();previewOn=true;sched(0)};
-function setArea(a){area=a;document.querySelectorAll('#area button').forEach(b=>b.classList.toggle('on',b.dataset.a===a));$('#selOpts').style.display=a==='all'?'none':'';$('#brushRow').style.display=a==='brush'?'':'none';ov.style.cursor=a==='all'?'default':'crosshair';previewOn=true;drawOv();sched(0)}
+function setArea(a){area=a;document.querySelectorAll('#area button').forEach(b=>b.classList.toggle('on',b.dataset.a===a));$('#selOpts').style.display=a==='all'?'none':'';$('#brushRow').style.display=a==='brush'?'':'none';ov.style.cursor=a==='all'?'default':'crosshair';ov.classList.toggle('pan',a==='all');previewOn=true;drawOv();sched(0)}
 $('#area').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setArea(b.dataset.a)});
 $('#mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('on',x===b));drawOv()});
 $('#brush').oninput=e=>{brush=+e.target.value;$('#bo').textContent=brush+'px';drawOv()};
@@ -267,24 +274,24 @@ $('#showM').onchange=e=>{showM=e.target.checked;drawOv()};
 function clearMask(){if(!mctx)return;mctx.globalCompositeOperation='source-over';mctx.clearRect(0,0,W,H);bb=null;maskVer++;drawOv();sched(0)}
 $('#clr').onclick=clearMask;
 function status(){const s=$('#st');if(!work){s.textContent='';return}
-  const pv=previewOn&&shown!==work;s.innerHTML=`<b>${W}×${H}px</b> · ${sampleOn?'샘플 이미지 — 내 이미지는 열기·드래그·붙여넣기로 · ':''}${area!=='all'&&!bb?'<span class="pv">이미지 위에 영역을 그려줘</span>':pv?'<span class="pv">미리보기 중 — 적용(Enter)해야 반영돼</span>':'반영된 상태'}`;
-  $('#undo').disabled=!hist.length;$('#redo').disabled=!redoS.length;$('#apply').disabled=!pv}
-function apply(){if(!work||!previewOn)return;const r=compose();if(r===work)return;hist.push(work);if(hist.length>25)hist.shift();redoS.length=0;work=r;previewOn=false;sampleOn=false;render()}
-$('#apply').onclick=apply;
+  const pv=previewOn&&shown!==work;s.innerHTML=`<b>${W}×${H}px</b> · ${sampleOn?'샘플 이미지 · ':''}${area!=='all'&&!bb?'<span class="pv">이미지 위에 영역을 그려줘</span>':pv?`<span class="pv">미리보기 중 — 적용${TOUCH?'':'(Enter)'}해야 반영돼</span>`:'반영된 상태'}`;
+  $('#undo').disabled=!hist.length;$('#redo').disabled=!redoS.length;$('#apply').disabled=$('#apply2').disabled=!pv}
+function apply(){if(!work||!previewOn)return;const r=compose();if(r===work)return;hist.push(work);while(hist.length>histMax())hist.shift();redoS.length=0;work=r;previewOn=false;sampleOn=false;render()}
+$('#apply').onclick=apply;$('#apply2').onclick=apply;
 $('#cancel').onclick=()=>{previewOn=false;render()};
 function undo(){if(!hist.length)return;redoS.push(work);work=hist.pop();previewOn=false;render()}
-function redo(){if(!redoS.length)return;hist.push(work);work=redoS.pop();previewOn=false;render()}
+function redo(){if(!redoS.length)return;hist.push(work);while(hist.length>histMax())hist.shift();work=redoS.pop();previewOn=false;render()}
 $('#undo').onclick=undo;$('#redo').onclick=redo;
 const cmpOn=()=>{if(orig){vctx.clearRect(0,0,W,H);vctx.drawImage(orig,0,0)}},cmpOff=()=>{if(shown){vctx.clearRect(0,0,W,H);vctx.drawImage(shown,0,0)}};
-const cb=$('#cmp');cb.addEventListener('pointerdown',cmpOn);cb.addEventListener('pointerup',cmpOff);cb.addEventListener('pointerleave',cmpOff);
+const cb=$('#cmp');cb.addEventListener('pointerdown',cmpOn);cb.addEventListener('pointerup',cmpOff);cb.addEventListener('pointerleave',cmpOff);cb.addEventListener('pointercancel',cmpOff);cb.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{const tag=e.target.tagName;if(tag==='SELECT'||(tag==='INPUT'&&e.target.type!=='range'&&e.target.type!=='checkbox'))return;const mod=e.ctrlKey||e.metaKey;
   if(mod&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}else if(mod&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}
   else if(e.key==='Enter'&&tag!=='BUTTON'){e.preventDefault();apply()}else if(e.key==='Escape')clearMask();else if(e.key==='\\'&&!e.repeat)cmpOn()});
 addEventListener('keyup',e=>{if(e.key==='\\')cmpOff()});
 
 /* ---------- 열기 ---------- */
-function setImage(src,w,h,name){const s=Math.min(1,4096/Math.max(w,h));W=Math.round(w*s);H=Math.round(h*s);work=mk(W,H);work.getContext('2d').drawImage(src,0,0,W,H);orig=clone(work);
-  mask=mk(W,H);mctx=mask.getContext('2d');bb=null;maskVer++;hist.length=0;redoS.length=0;view.width=ov.width=W;view.height=ov.height=H;fname=name||'image';fit();if(s<1)toast('큰 이미지라 긴 변 4096px로 줄여서 열었어')}
+function setImage(src,w,h,name){const s=Math.min(1,MAXS/Math.max(w,h));W=Math.round(w*s);H=Math.round(h*s);work=mk(W,H);work.getContext('2d').drawImage(src,0,0,W,H);orig=clone(work);
+  mask=mk(W,H);mctx=mask.getContext('2d');bb=null;maskVer++;hist.length=0;redoS.length=0;view.width=ov.width=W;view.height=ov.height=H;fname=name||'image';fit();if(s<1)toast(`큰 이미지라 긴 변 ${MAXS}px로 줄여서 열었어`)}
 async function loadFile(f){if(!f)return;if(!f.type.startsWith('image/'))return toast('이미지 파일만 열 수 있어');
   try{const bmp=await createImageBitmap(f);setImage(bmp,bmp.width,bmp.height,f.name);sampleOn=false;previewOn=false;render()}catch(e){toast('이 형식은 브라우저가 못 열어 (PNG·JPG·WebP·GIF 권장)')}}
 $('#file').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
@@ -320,7 +327,7 @@ function sample(){const c=mk(1200,800),x=c.getContext('2d'),F='Pretendard,system
   x.font='500 21px '+F;x.fillStyle='#5a6380';x.fillText('기획팀 · 매니저',36,174);x.fillStyle='#0b1020';x.font='500 24px '+F;x.fillText('010-1234-5678',36,218);x.fillText('gildong@example.com',36,252);x.restore();
   x.save();x.translate(150,610);x.fillStyle='#fff';rr(x,0,0,300,80,10);x.fill();x.strokeStyle='#111';x.lineWidth=4;rr(x,2,2,296,76,9);x.stroke();x.fillStyle='#111';x.font='700 46px '+F;x.textAlign='center';x.textBaseline='middle';x.fillText('12가 3456',150,42);x.restore();
   return c}
-function init(){const s=sample();setImage(s,1200,800,'sample.png');sampleOn=true;mOp();mctx.fillRect(668,336,340,96);mctx.fillRect(142,602,316,96);grow(668,336,1008,432);grow(142,602,458,698);maskVer++;previewOn=true;setArea('rect');renderParams();render()}
+function init(){const s=sample();setImage(s,1200,800,'sample.png');sampleOn=true;mOp();mctx.fillRect(668,350,340,86);mctx.fillRect(142,602,316,96);grow(668,350,1008,436);grow(142,602,458,698);maskVer++;previewOn=true;setArea('rect');renderParams();render()}
 let inited=false;const go=()=>{if(inited)return;inited=true;init()};
 (document.fonts&&document.fonts.load?document.fonts.load('700 40px Pretendard'):Promise.resolve()).then(go,go);setTimeout(go,1200);
 }
